@@ -824,8 +824,11 @@
     };
 
     // =========================================================================
-    // 3. ระบบเสียงอ่านแยกสำเนียง UK (en-GB) / US (en-US) จริง
+    // 3. ระบบเสียงอ่านแยกสำเนียง UK (en-GB) / US (en-US) + ตัวสำรอง MP3 อัตโนมัติ
     // =========================================================================
+    const audioUrlCache = new Map();
+    let activeHtmlAudio = null;
+
     function loadVoices() {
       if (!('speechSynthesis' in window)) return;
       const list = window.speechSynthesis.getVoices() || [];
@@ -835,6 +838,7 @@
       state.voices.us =
         list.find(v => /en[-_]US/i.test(v.lang) && /google|natural|aria|jenny|samantha/i.test(v.name)) ||
         list.find(v => /en[-_]US/i.test(v.lang)) || null;
+      state.voices.anyEn = list.find(v => /^en/i.test(v.lang)) || null;
     }
 
     if ('speechSynthesis' in window) {
@@ -842,15 +846,100 @@
       window.speechSynthesis.onvoiceschanged = loadVoices;
     }
 
+    async function playAudioFallback(text, accent, rate) {
+      const cleanWord = String(text || '').trim().toLowerCase();
+      if (!cleanWord) return;
+
+      if (activeHtmlAudio) {
+        activeHtmlAudio.pause();
+        activeHtmlAudio = null;
+      }
+
+      // ถ้าเป็นคำเดี่ยว ลองดึงไฟล์เสียงเจ้าของภาษา MP3 จาก Dictionary API
+      if (/^[a-z-]+$/.test(cleanWord)) {
+        const cacheKey = `${cleanWord}:${accent}`;
+        let mp3Url = audioUrlCache.get(cacheKey);
+        if (mp3Url === undefined) {
+          mp3Url = '';
+          try {
+            const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${cleanWord}`);
+            if (res.ok) {
+              const data = await res.json();
+              const phonetics = (data[0] && data[0].phonetics) || [];
+              const tag = accent === 'uk' ? '-uk' : '-us';
+              const exact = phonetics.find(p => p.audio && p.audio.toLowerCase().includes(tag));
+              const anyAudio = phonetics.find(p => p.audio);
+              mp3Url = (exact && exact.audio) || (anyAudio && anyAudio.audio) || '';
+            }
+          } catch (e) {}
+          audioUrlCache.set(cacheKey, mp3Url);
+        }
+
+        if (mp3Url) {
+          try {
+            const audio = new Audio(mp3Url);
+            audio.playbackRate = rate;
+            activeHtmlAudio = audio;
+            await audio.play();
+            return;
+          } catch (e) {}
+        }
+      }
+
+      showToast('ไม่พบเสียงอ่านในเบราว์เซอร์นี้ ลองเปิดผ่าน Chrome หรือ Edge');
+    }
+
     function speakText(text, accent = state.accent, rate = 1.0) {
-      if (!('speechSynthesis' in window) || !text) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      const lang = accent === 'uk' ? 'en-GB' : 'en-US';
-      u.lang = lang;
-      if (state.voices[accent]) u.voice = state.voices[accent];
-      u.rate = rate;
-      window.speechSynthesis.speak(u);
+      if (!text) return;
+      if (activeHtmlAudio) {
+        activeHtmlAudio.pause();
+        activeHtmlAudio = null;
+      }
+
+      if (!('speechSynthesis' in window)) {
+        playAudioFallback(text, accent, rate);
+        return;
+      }
+
+      loadVoices();
+      const synth = window.speechSynthesis;
+      const hadActiveSpeech = synth.speaking || synth.pending;
+      if (hadActiveSpeech) synth.cancel();
+      synth.resume();
+
+      const startUtterance = () => {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = accent === 'uk' ? 'en-GB' : 'en-US';
+        const chosenVoice = state.voices[accent] || state.voices.anyEn || null;
+        if (chosenVoice) u.voice = chosenVoice;
+        u.rate = rate;
+        u.volume = 1.0;
+
+        let started = false;
+        const watchdog = setTimeout(() => {
+          if (!started) {
+            synth.cancel();
+            playAudioFallback(text, accent, rate);
+          }
+        }, 650);
+
+        u.onstart = () => {
+          started = true;
+          clearTimeout(watchdog);
+        };
+        u.onerror = () => {
+          clearTimeout(watchdog);
+          if (!started) playAudioFallback(text, accent, rate);
+        };
+
+        // เก็บ reference กัน Chromium Garbage Collection ตัดเสียงกลางคัน
+        window._activeUtterance = u;
+        synth.speak(u);
+      };
+
+      // เว้นจังหวะสั้นๆ หลัง cancel() เพื่อเลี่ยงบั๊กเสียงหายของ Chrome/Edge บน Windows
+      if (hadActiveSpeech) setTimeout(startUtterance, 55);
+      else startUtterance();
     }
 
     // =========================================================================
