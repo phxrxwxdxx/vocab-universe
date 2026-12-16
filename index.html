@@ -1,0 +1,2381 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vocab Universe · เครือข่ายรากศัพท์ Oxford 3000 + IPA &amp; คำพ้อง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* 1. ชุดสีโหมดมืดและโหมดสว่าง */
+    :root {
+      --bg: #050814;
+      --bg-grad-1: #0f1b38;
+      --bg-grad-2: #040711;
+      --surface: rgba(13, 21, 41, 0.78);
+      --surface-solid: #0f172a;
+      --surface-card: rgba(30, 41, 59, 0.55);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-bright: rgba(56, 189, 248, 0.42);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      --a1: #22c55e;
+      --a2: #38bdf8;
+      --b1: #f59e0b;
+      --b2: #ec4899;
+      --syn: #a78bfa;
+      --gold: #fbbf24;
+    }
+
+    [data-theme="light"] {
+      --bg: #eef2f9;
+      --bg-grad-1: #ffffff;
+      --bg-grad-2: #dde6f3;
+      --surface: rgba(255, 255, 255, 0.86);
+      --surface-solid: #ffffff;
+      --surface-card: rgba(241, 245, 249, 0.85);
+      --border: rgba(15, 23, 42, 0.12);
+      --border-bright: rgba(2, 132, 199, 0.45);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.11);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
+      --a1: #16a34a;
+      --a2: #0284c7;
+      --b1: #d97706;
+      --b2: #db2777;
+      --syn: #7c3aed;
+      --gold: #d97706;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+      background: radial-gradient(circle at 50% 38%, var(--bg-grad-1), var(--bg-grad-2));
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* แคนวาสหลักเต็มหน้าจอ */
+    #graphCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #graphCanvas:active { cursor: grabbing; }
+
+    /* แถบควบคุมด้านบน */
+    .topbar {
+      position: fixed;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .brand-orb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff, var(--a2) 45%, var(--b2));
+      box-shadow: 0 0 14px var(--a2);
+    }
+    .brand h1 { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+    .badge-meta {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-bright);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .badge-mastered {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    /* ช่องค้นหา */
+    .search-wrap { position: relative; }
+    .search-input {
+      width: 220px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .search-results {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      max-height: 310px;
+      overflow-y: auto;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      display: none;
+      z-index: 55;
+    }
+    .search-results.open { display: block; }
+    .search-item {
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+    }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: var(--accent-soft); }
+    .search-sub { font-size: 11px; color: var(--text-muted); text-align: right; }
+
+    /* ปุ่มทั่วไป */
+    .btn {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+    .btn.active {
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-primary:hover { color: #fff; filter: brightness(1.08); }
+    .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 8px; }
+
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface-solid);
+    }
+    .seg-btn {
+      padding: 6px 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg-btn.active { background: var(--accent); color: #fff; }
+
+    /* แถบ Breadcrumb 4 ชั้น */
+    .breadcrumb-bar {
+      position: fixed;
+      top: 74px;
+      left: 14px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 12px;
+      max-width: calc(100vw - 28px);
+      overflow-x: auto;
+    }
+    .crumb {
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      padding: 2px 7px;
+      border-radius: 7px;
+    }
+    .crumb:hover { background: var(--accent-soft); color: var(--accent); }
+    .crumb.current { color: var(--text); font-weight: 700; cursor: default; }
+    .crumb-sep { color: var(--text-muted); opacity: 0.45; }
+
+    /* แผงด้านซ้าย */
+    .sidebar {
+      position: fixed;
+      top: 120px;
+      left: 14px;
+      bottom: 14px;
+      width: 270px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform 0.25s ease;
+    }
+    .sidebar.collapsed { transform: translateX(-295px); }
+
+    .panel-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .panel-body {
+      padding: 10px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rank-item {
+      padding: 9px 10px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: var(--surface-card);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .rank-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .rank-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .rank-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+    .mini-bar {
+      display: flex;
+      height: 5px;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+      background: rgba(148, 163, 184, 0.2);
+    }
+
+    /* แผงรายละเอียดคำศัพท์ด้านขวา */
+    .detail-panel {
+      position: fixed;
+      top: 120px;
+      right: 14px;
+      bottom: 62px;
+      width: 360px;
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .detail-panel.open { display: flex; }
+
+    .detail-scroll {
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .word-title { font-size: 25px; font-weight: 800; line-height: 1.1; }
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #fff;
+    }
+    .pill-A1 { background: var(--a1); }
+    .pill-A2 { background: var(--a2); }
+    .pill-B1 { background: var(--b1); }
+    .pill-B2 { background: var(--b2); }
+
+    .info-box {
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .info-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* แถว IPA แยกสำเนียง UK / US */
+    .ipa-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: rgba(148, 163, 184, 0.08);
+      margin-bottom: 6px;
+    }
+    .ipa-row:last-child { margin-bottom: 0; }
+    .ipa-code { font-size: 13px; color: var(--accent); font-weight: 600; word-break: break-all; }
+    .ipa-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+    /* ชิปโครงสร้างรากศัพท์ (Prefix + Root + Suffix) */
+    .morph-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .morph-chip {
+      padding: 5px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+    .morph-chip strong { font-size: 12px; }
+    .morph-chip span { color: var(--text-muted); font-size: 10px; }
+    .morph-prefix { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); }
+    .morph-root { background: rgba(236, 72, 153, 0.15); border-color: rgba(236, 72, 153, 0.45); }
+    .morph-suffix { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.45); }
+    .morph-plus { color: var(--text-muted); font-weight: 700; font-size: 12px; }
+
+    /* การ์ดลอยเวลาชี้โหนดบน Canvas */
+    .hover-tip {
+      position: fixed;
+      z-index: 45;
+      pointer-events: none;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-bright);
+      box-shadow: var(--shadow);
+      font-size: 12px;
+      max-width: 240px;
+      display: none;
+    }
+
+    /* แถบระดับ CEFR และปุ่มซูมด้านล่าง */
+    .legend-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 15px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .leg-dot { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: 600; }
+    .leg-dot.dim { opacity: 0.3; }
+    .leg-dot span { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    .bottom-tools {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 25;
+      display: flex;
+      gap: 6px;
+    }
+
+    /* หน้าต่างโหมดฝึกจำ (Practice Modal) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(3, 7, 18, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-bright);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .modal-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .quiz-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .quiz-question-box {
+      padding: 18px;
+      border-radius: 14px;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .quiz-opt {
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.15s;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    .quiz-opt.correct { background: rgba(34, 197, 94, 0.22); border-color: var(--a1); color: var(--a1); }
+    .quiz-opt.wrong { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #ef4444; }
+    .quiz-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* โหลดและแจ้งเตือน */
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: opacity 0.3s ease;
+    }
+    .loader.hidden { opacity: 0; pointer-events: none; }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed;
+      bottom: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      padding: 9px 15px;
+      border-radius: 11px;
+      background: var(--surface-solid);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      font-size: 12px;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+    .toast.show { display: block; }
+
+    @media (max-width: 768px) {
+      .sidebar { width: 235px; }
+      .detail-panel {
+        left: 12px;
+        right: 12px;
+        top: auto;
+        bottom: 58px;
+        width: auto;
+        max-height: 50vh;
+      }
+      .search-input { width: 150px; }
+      .legend-bar { display: none; }
+      .quiz-options { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="graphCanvas"></canvas>
+
+  <!-- แถบด้านบน -->
+  <header class="topbar">
+    <div class="brand" id="brandHome" title="กลับหน้าจักรวาลรากศัพท์">
+      <div class="brand-orb"></div>
+      <h1>Vocab Universe</h1>
+      <span class="badge-meta" id="metaBadge">กำลังโหลด...</span>
+      <span class="badge-mastered" id="masteredBadge" title="คำที่ฝึกผ่านแล้ว">★ 0</span>
+    </div>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <input id="searchInput" class="search-input" type="text" placeholder="ค้นหาคำศัพท์ ราก หรือคำแปล..." autocomplete="off" />
+        <div id="searchResults" class="search-results"></div>
+      </div>
+
+      <div class="seg-group" title="สำเนียงตั้งต้นบนลูกแก้ว">
+        <button class="seg-btn active" data-accent="uk">🇬🇧 UK</button>
+        <button class="seg-btn" data-accent="us">🇺🇸 US</button>
+      </div>
+
+      <button id="practiceOpenBtn" class="btn btn-primary" title="เปิดโหมดฝึกจำคำศัพท์ IPA / คำพ้อง / รากศัพท์">🎓 โหมดฝึกจำ</button>
+      <button id="orbitToggleBtn" class="btn" style="display:none;" title="หยุด/หมุนวงโคจร">⏸ หยุดหมุน</button>
+      <button id="synQuizBtn" class="btn" style="display:none;" title="ซ่อนคำพ้องบนกราฟเพื่อทายจาก IPA">🎯 ซ่อนทายคำพ้อง</button>
+      <button id="sidebarToggleBtn" class="btn" title="ซ่อน/แสดงรายการด้านซ้าย">☰ รายการ</button>
+      <button id="themeToggleBtn" class="btn" title="สลับโหมดมืด/สว่าง">☀️ สว่าง</button>
+      <button id="importBtn" class="btn" title="นำเข้าไฟล์ vocab_graph.json">📂 JSON</button>
+      <input id="fileInput" type="file" accept=".json" style="display:none;" />
+    </div>
+  </header>
+
+  <nav class="breadcrumb-bar" id="breadcrumbBar"></nav>
+
+  <!-- แผงด้านซ้าย -->
+  <aside class="sidebar" id="sidebar">
+    <div class="panel-head">
+      <span id="sidebarTitle">🏆 อันดับรากศัพท์ (B2)</span>
+      <span id="sidebarCount" style="color:var(--text-muted);font-size:12px;"></span>
+    </div>
+    <div class="panel-body" id="sidebarBody"></div>
+  </aside>
+
+  <!-- แผงรายละเอียดคำศัพท์ด้านขวา -->
+  <aside class="detail-panel" id="detailPanel">
+    <div class="panel-head">
+      <span>🔎 เจาะลึกคำศัพท์ · IPA · ราก · คำพ้อง</span>
+      <button class="btn btn-sm" id="closeDetailBtn">✕</button>
+    </div>
+    <div class="detail-scroll" id="detailContent"></div>
+  </aside>
+
+  <!-- แถบกรองระดับ CEFR -->
+  <div class="legend-bar">
+    <div class="leg-dot" data-level="A1"><span style="background:var(--a1)"></span>A1</div>
+    <div class="leg-dot" data-level="A2"><span style="background:var(--a2)"></span>A2</div>
+    <div class="leg-dot" data-level="B1"><span style="background:var(--b1)"></span>B1</div>
+    <div class="leg-dot" data-level="B2"><span style="background:var(--b2)"></span>B2</div>
+  </div>
+
+  <!-- ปุ่มซูมและจัดระเบียบ -->
+  <div class="bottom-tools">
+    <button class="btn" id="zoomInBtn">＋</button>
+    <button class="btn" id="zoomOutBtn">－</button>
+    <button class="btn" id="resetViewBtn">◎ รีเซ็ตมุมมอง</button>
+  </div>
+
+  <!-- การ์ดลอยเมื่อชี้ลูกแก้ว -->
+  <div class="hover-tip" id="hoverTip"></div>
+
+  <!-- หน้าต่างโหมดฝึกจำ (Practice Modal) -->
+  <div class="modal-backdrop" id="practiceModal">
+    <div class="modal-card">
+      <div class="panel-head">
+        <span>🎓 โหมดฝึกจำคำศัพท์ (IPA · คำพ้อง · รากศัพท์)</span>
+        <button class="btn btn-sm" id="closePracticeBtn">✕ ปิด</button>
+      </div>
+      <div class="modal-body">
+        <div class="quiz-tabs">
+          <button class="btn active" data-qmode="ipa">🎧 ฟังเสียง &amp; IPA</button>
+          <button class="btn" data-qmode="syn">🔗 ทายคำพ้อง</button>
+          <button class="btn" data-qmode="root">🧬 ทายจากรากศัพท์</button>
+          <select id="quizScopeSelect" class="btn" style="margin-left:auto;">
+            <option value="all">ขอบเขต: ทั้งจักรวาล</option>
+            <option value="root">ขอบเขต: เฉพาะรากปัจจุบัน</option>
+          </select>
+        </div>
+
+        <div class="quiz-stats">
+          <span id="quizScoreText">คะแนน: 0 / 0 (0%)</span>
+          <span id="quizStreakText" style="color:var(--gold);font-weight:700;">🔥 Streak: 0</span>
+        </div>
+
+        <div class="quiz-question-box" id="quizQuestionBox"></div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div id="quizFeedback" style="font-size:13px;min-height:20px;text-align:center;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button class="btn btn-primary" id="quizNextBtn">ข้อถัดไป →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="loader" id="loader">
+    <div class="spinner"></div>
+    <div style="font-size:14px;color:var(--text-muted);">กำลังสร้างจักรวาลคำศัพท์...</div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ค่าคงที่และข้อมูลตัวอย่างสำรอง
+    // =========================================================================
+    const LEVELS = ['A1', 'A2', 'B1', 'B2'];
+    const LEVEL_COLORS = { A1: '#22c55e', A2: '#38bdf8', B1: '#f59e0b', B2: '#ec4899' };
+
+    const FALLBACK_DATA = {
+      roots: [
+        {
+          id: 'sta', label: 'sta / sist / stit', meaning: 'ยืน, ตั้งอยู่',
+          words: [
+            {
+              word: 'station', pos: 'n.', level: 'A1', ipa_uk: '/ˈsteɪʃən/', ipa_us: '/ˈsteɪʃən/',
+              meaning_th: 'สถานี', example: 'The train arrived at the station on time.',
+              example_th: 'รถไฟมาถึงสถานีตรงเวลา',
+              etymology: 'ราก sta (ยืน/ตั้งอยู่) + -tion (สถานที่/การกระทำ) → จุดที่ตั้งมั่นให้รถจอด = สถานี',
+              morphemes: [
+                { part: 'sta', role: 'root', meaning: 'ยืน, ตั้งอยู่' },
+                { part: '-tion', role: 'suffix', meaning: 'สภาวะ/สถานที่ (n.)' }
+              ],
+              synonyms: [
+                { word: 'stop', level: 'A1', ipa_uk: '/stɒp/', ipa_us: '/stɑːp/', meaning_th: 'ป้ายจอด', nuance: 'ใช้ทั่วไป / ภาษาพูด' },
+                { word: 'terminal', level: 'B2', ipa_uk: '/ˈtɜːmɪnəl/', ipa_us: '/ˈtɜːrmɪnəl/', meaning_th: 'สถานีปลายทาง', nuance: 'ทางการ / ระดับสูงกว่า' }
+              ]
+            },
+            {
+              word: 'consistent', pos: 'adj.', level: 'B2', ipa_uk: '/kənˈsɪstənt/', ipa_us: '/kənˈsɪstənt/',
+              meaning_th: 'สม่ำเสมอ, สอดคล้อง', example: 'Consistent practice builds real fluency.',
+              example_th: 'การฝึกอย่างสม่ำเสมอสร้างความคล่องแคล่วได้จริง',
+              etymology: 'con- (ร่วมกัน) + sist (ยืนมั่น) + -ent (ลักษณะ) → ยืนหยัดร่วมกันไม่แตกแถว = สม่ำเสมอ',
+              morphemes: [
+                { part: 'con-', role: 'prefix', meaning: 'ร่วมกัน' },
+                { part: 'sist', role: 'root', meaning: 'ยืน, ตั้งอยู่' },
+                { part: '-ent', role: 'suffix', meaning: 'มีลักษณะ (adj.)' }
+              ],
+              synonyms: [
+                { word: 'steady', level: 'B1', ipa_uk: '/ˈstedi/', ipa_us: '/ˈstedi/', meaning_th: 'มั่นคง คงที่', nuance: 'ใช้ทั่วไป / ภาษาพูด' },
+                { word: 'continuous', level: 'B2', ipa_uk: '/kənˈtɪnjuəs/', ipa_us: '/kənˈtɪnjuəs/', meaning_th: 'ต่อเนื่อง', nuance: 'เข้มข้น / เจาะจงกว่า', root_id: 'suf_ous', root_label: '-ous' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'suf_ous', label: '-ous', meaning: 'มีลักษณะ, เต็มไปด้วย',
+          words: [
+            {
+              word: 'famous', pos: 'adj.', level: 'A1', ipa_uk: '/ˈfeɪməs/', ipa_us: '/ˈfeɪməs/',
+              meaning_th: 'มีชื่อเสียง', example: 'This singer is famous around the world.',
+              example_th: 'นักร้องคนนี้มีชื่อเสียงไปทั่วโลก',
+              etymology: 'ฐานคำ fame (ชื่อเสียง) + ปัจจัย -ous (เต็มไปด้วย) → เต็มไปด้วยชื่อเสียง = มีชื่อเสียง',
+              morphemes: [
+                { part: 'fam(e)', role: 'root', meaning: 'ชื่อเสียง' },
+                { part: '-ous', role: 'suffix', meaning: 'เต็มไปด้วย (adj.)' }
+              ],
+              synonyms: [
+                { word: 'popular', level: 'A1', ipa_uk: '/ˈpɒpjələ/', ipa_us: '/ˈpɑːpjələr/', meaning_th: 'เป็นที่นิยม', nuance: 'ใช้ทั่วไป / ภาษาพูด' },
+                { word: 'renowned', level: 'B2', ipa_uk: '/rɪˈnaʊnd/', ipa_us: '/rɪˈnaʊnd/', meaning_th: 'เลื่องลือ', nuance: 'ทางการ / ระดับสูงกว่า' }
+              ]
+            },
+            {
+              word: 'continuous', pos: 'adj.', level: 'B2', ipa_uk: '/kənˈtɪnjuəs/', ipa_us: '/kənˈtɪnjuəs/',
+              meaning_th: 'ต่อเนื่อง', example: 'Learning is a continuous journey.',
+              example_th: 'การเรียนรู้คือการเดินทางที่ต่อเนื่อง',
+              etymology: 'con- (ร่วม) + tinu (ถือต่อกัน) + -ous (มีลักษณะ) → เชื่อมต่อกันไม่ขาดสาย',
+              morphemes: [
+                { part: 'con-', role: 'prefix', meaning: 'ร่วมกัน' },
+                { part: 'tinu', role: 'root', meaning: 'ถือไว้/เชื่อมกัน' },
+                { part: '-ous', role: 'suffix', meaning: 'มีลักษณะ (adj.)' }
+              ],
+              synonyms: [
+                { word: 'consistent', level: 'B2', ipa_uk: '/kənˈsɪstənt/', ipa_us: '/kənˈsɪstənt/', meaning_th: 'สม่ำเสมอ', nuance: 'ความหมายใกล้เคียงมาก', root_id: 'sta', root_label: 'sta / sist / stit' }
+              ]
+            }
+          ]
+        }
+      ],
+      edges: [{ source: 'sta', target: 'suf_ous', weight: 3 }]
+    };
+
+    // =========================================================================
+    // 2. สถานะของแอปพลิเคชัน
+    // =========================================================================
+    const canvas = document.getElementById('graphCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const state = {
+      theme: localStorage.getItem('vu_theme') || 'dark',
+      accent: 'uk',
+      mode: 'network',            // 'network' | 'orbit' | 'synonym'
+      activeLevels: new Set(LEVELS),
+      orbitPaused: false,
+      synQuizMode: false,
+      revealedSyns: new Set(),
+      mastered: new Set(JSON.parse(localStorage.getItem('vu_mastered') || '[]')),
+
+      roots: [],
+      edges: [],
+      rootMap: new Map(),
+      wordIndex: new Map(),
+      allWords: [],
+
+      // โหนดบนแคนวาส
+      stars: [],
+      rootNodes: [],
+      rootNodeMap: new Map(),
+      orbitNodes: [],
+      orbitRings: [],
+      synNodes: [],
+      sentenceNodes: [],
+
+      // การนำทาง 4 ชั้น
+      currentRoot: null,
+      wordTrail: [],
+      selectedSyn: null,
+
+      // กล้องและการโต้ตอบ
+      cam: { x: 0, y: 0, zoom: 0.85, tx: 0, ty: 0, tzoom: 0.85 },
+      pointer: { down: false, dragged: false, sx: 0, sy: 0, cx: 0, cy: 0, dragNode: null, hover: null, mx: 0, my: 0 },
+      width: window.innerWidth,
+      height: window.innerHeight,
+      time: 0,
+
+      // เสียงพูดแยก UK / US
+      voices: { uk: null, us: null },
+
+      // โหมดฝึกจำใน Modal
+      quiz: { mode: 'ipa', correct: 0, total: 0, streak: 0, current: null, answered: false }
+    };
+
+    // =========================================================================
+    // 3. ระบบเสียงอ่านแยกสำเนียง UK (en-GB) / US (en-US) จริง
+    // =========================================================================
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const list = window.speechSynthesis.getVoices() || [];
+      state.voices.uk =
+        list.find(v => /en[-_]GB/i.test(v.lang) && /google|natural|libby|sonia|daniel/i.test(v.name)) ||
+        list.find(v => /en[-_]GB/i.test(v.lang)) || null;
+      state.voices.us =
+        list.find(v => /en[-_]US/i.test(v.lang) && /google|natural|aria|jenny|samantha/i.test(v.name)) ||
+        list.find(v => /en[-_]US/i.test(v.lang)) || null;
+    }
+
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakText(text, accent = state.accent, rate = 1.0) {
+      if (!('speechSynthesis' in window) || !text) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const lang = accent === 'uk' ? 'en-GB' : 'en-US';
+      u.lang = lang;
+      if (state.voices[accent]) u.voice = state.voices[accent];
+      u.rate = rate;
+      window.speechSynthesis.speak(u);
+    }
+
+    // =========================================================================
+    // 4. โหลดและเตรียมข้อมูล (รองรับไฟล์จาก Python ทั้งเวอร์ชันเก่าและใหม่)
+    // =========================================================================
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function fallbackMorphemes(wordObj, rootObj) {
+      if (Array.isArray(wordObj.morphemes) && wordObj.morphemes.length) return wordObj.morphemes;
+      // แยกหน่วยคำเบื้องต้นอัตโนมัติหากไฟล์ JSON เก่ายังไม่มีฟิลด์ morphemes
+      const list = [];
+      const w = wordObj.word.toLowerCase();
+      const preMatch = w.match(/^(trans|inter|super|under|over|contra|pre|pro|sub|dis|con|com|re|un|in|im|de|ex)/);
+      if (preMatch && w.length - preMatch[1].length >= 3) {
+        list.push({ part: preMatch[1] + '-', role: 'prefix', meaning: 'อุปสรรค (Prefix)' });
+      }
+      list.push({ part: rootObj.label, role: 'root', meaning: rootObj.meaning || 'รากศัพท์หลัก' });
+      const sufMatch = w.match(/(ation|tion|sion|ment|able|ible|ious|ous|ive|ity|ance|ence|ful|less|ize|ise|al|ly)$/);
+      if (sufMatch && w.length - sufMatch[1].length >= 3) {
+        list.push({ part: '-' + sufMatch[1], role: 'suffix', meaning: 'ปัจจัย (Suffix)' });
+      }
+      return list;
+    }
+
+    function normalizeData(raw) {
+      const roots = (raw.roots || []).map(r => {
+        const words = (r.words || []).map(w => {
+          const level = LEVELS.includes((w.level || '').toUpperCase()) ? w.level.toUpperCase() : 'B1';
+          const synonyms = (w.synonyms || []).map(s => ({
+            word: String(s.word || '').trim(),
+            level: LEVELS.includes((s.level || '').toUpperCase()) ? s.level.toUpperCase() : 'B1',
+            ipa_uk: s.ipa_uk || s.ipaUK || `/${s.word || ''}/`,
+            ipa_us: s.ipa_us || s.ipaUS || s.ipa_uk || s.ipaUK || `/${s.word || ''}/`,
+            meaning_th: s.meaning_th || s.meaning || '',
+            nuance: s.nuance || 'ความหมายใกล้เคียงมาก',
+            root_id: s.root_id || s.rootId || null,
+            root_label: s.root_label || s.rootLabel || null
+          })).filter(s => s.word);
+
+          return {
+            word: String(w.word || '').trim(),
+            pos: w.pos || '',
+            level,
+            ipa_uk: w.ipa_uk || w.ipaUK || `/${w.word || ''}/`,
+            ipa_us: w.ipa_us || w.ipaUS || w.ipa_uk || w.ipaUK || `/${w.word || ''}/`,
+            meaning_th: w.meaning_th || w.meaning || '',
+            definition_en: w.definition_en || '',
+            example: w.example || `We use "${w.word}" in daily English.`,
+            example_th: w.example_th || w.exampleTh || '',
+            etymology: w.etymology || `${r.label} (${r.meaning || ''})`,
+            morphemes: fallbackMorphemes(w, r),
+            synonyms
+          };
+        }).filter(w => w.word);
+
+        const stats = { A1: 0, A2: 0, B1: 0, B2: 0 };
+        words.forEach(w => { stats[w.level]++; });
+
+        return {
+          id: String(r.id),
+          label: r.label || r.id,
+          meaning: r.meaning || '',
+          total: words.length,
+          stats,
+          words
+        };
+      }).filter(r => r.words.length > 0);
+
+      roots.sort((a, b) => (b.stats.B2 - a.stats.B2) || (b.total - a.total));
+      return { roots, edges: raw.edges || [] };
+    }
+
+    function loadDataset(raw, labelToast) {
+      const { roots, edges } = normalizeData(raw);
+      state.roots = roots;
+      state.rootMap = new Map(roots.map(r => [r.id, r]));
+      state.edges = edges.filter(e => state.rootMap.has(e.source) && state.rootMap.has(e.target));
+
+      state.wordIndex.clear();
+      state.allWords = [];
+      roots.forEach(r => {
+        r.words.forEach(w => {
+          const entry = { wordObj: w, rootObj: r };
+          state.wordIndex.set(w.word.toLowerCase(), entry);
+          state.allWords.push(entry);
+        });
+      });
+
+      document.getElementById('metaBadge').textContent =
+        `${state.allWords.length.toLocaleString()} คำ · ${roots.length} ราก`;
+      updateMasteredBadge();
+
+      layoutRootNetwork();
+      enterNetworkMode();
+      if (labelToast) showToast(labelToast);
+    }
+
+    async function initData() {
+      const paths = ['./data/vocab_graph.json', '../data/vocab_graph.json'];
+      let ok = false;
+      for (const p of paths) {
+        try {
+          const res = await fetch(p);
+          if (!res.ok) continue;
+          const json = await res.json();
+          loadDataset(json, `โหลดข้อมูล ${p} สำเร็จ`);
+          ok = true;
+          break;
+        } catch (err) {}
+      }
+      if (!ok) {
+        loadDataset(FALLBACK_DATA, 'โหมดตัวอย่าง: รัน http.server ที่โฟลเดอร์หลัก หรือกด "📂 JSON"');
+      }
+      document.getElementById('loader').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 5. ฟิสิกส์ลูกแก้วไม่ซ้อนทับ & ดึงเบียดย้ายที่ได้จริง (Live Elastic Collision)
+    // =========================================================================
+    function initStars() {
+      state.stars = Array.from({ length: 130 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: Math.random() * 1.4 + 0.4,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function resolveCollisions(nodes, gap = 22, draggedNode = null, stiffness = 0.48) {
+      const n = nodes.length;
+      for (let i = 0; i < n; i++) {
+        const a = nodes[i];
+        for (let j = i + 1; j < n; j++) {
+          const b = nodes[j];
+          let dx = b.x - a.x;
+          let dy = b.y - a.y;
+          let distSq = dx * dx + dy * dy;
+          const minDist = a.r + b.r + gap;
+
+          if (distSq < minDist * minDist) {
+            if (distSq < 0.001) { dx = 0.5; dy = 0.5; distSq = 0.5; }
+            const dist = Math.sqrt(distSq);
+            const overlap = (minDist - dist) * stiffness;
+            const nx = dx / dist;
+            const ny = dy / dist;
+
+            // ถ้าผู้ใช้กำลังลากโหนด A อยู่ ให้ดันโหนด B หลบไปเต็มแรง (ดึงเบียดได้จริง)
+            if (a === draggedNode) {
+              b.x += nx * overlap * 1.85;
+              b.y += ny * overlap * 1.85;
+              b.vx += nx * overlap * 0.28;
+              b.vy += ny * overlap * 0.28;
+            } else if (b === draggedNode) {
+              a.x -= nx * overlap * 1.85;
+              a.y -= ny * overlap * 1.85;
+              a.vx -= nx * overlap * 0.28;
+              a.vy -= ny * overlap * 0.28;
+            } else {
+              a.x -= nx * overlap;
+              a.y -= ny * overlap;
+              b.x += nx * overlap;
+              b.y += ny * overlap;
+            }
+          }
+        }
+      }
+    }
+
+    function layoutRootNetwork() {
+      const n = state.roots.length;
+      // กระจายระยะตามจำนวนรากเพื่อให้ไม่แออัดตั้งแต่เฟรมแรก
+      const spread = Math.max(300, Math.sqrt(n) * 165);
+
+      state.rootNodes = state.roots.map((r, i) => {
+        const angle = i * 2.39996;
+        const dist = Math.sqrt((i + 1) / Math.max(n, 1)) * spread;
+        const radius = Math.min(54, Math.max(24, 19 + Math.sqrt(r.total) * 4.5));
+        return {
+          type: 'root',
+          id: r.id,
+          data: r,
+          x: Math.cos(angle) * dist,
+          y: Math.sin(angle) * dist,
+          vx: 0,
+          vy: 0,
+          r: radius,
+          phase: Math.random() * Math.PI * 2
+        };
+      });
+
+      state.rootNodeMap = new Map(state.rootNodes.map(node => [node.id, node]));
+
+      // คลายแรงผลักล่วงหน้าแบบเข้มงวด -> รับประกันว่าเริ่มต้นไม่มีลูกบอลซ้อนกันแม้แต่ลูกเดียว
+      for (let step = 0; step < 120; step++) {
+        state.edges.forEach(e => {
+          const a = state.rootNodeMap.get(e.source);
+          const b = state.rootNodeMap.get(e.target);
+          if (!a || !b) return;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const ideal = a.r + b.r + 105;
+          const pull = (dist - ideal) * 0.004;
+          a.x += (dx / dist) * pull;
+          a.y += (dy / dist) * pull;
+          b.x -= (dx / dist) * pull;
+          b.y -= (dy / dist) * pull;
+        });
+        resolveCollisions(state.rootNodes, 24, null, 0.55);
+      }
+      // รอบเก็บกวาดสุดท้ายล็อกระยะห่างเด็ดขาด
+      for (let k = 0; k < 25; k++) resolveCollisions(state.rootNodes, 24, null, 0.5);
+    }
+
+    function stepNetworkPhysics() {
+      const dragged = state.pointer.dragNode;
+
+      // แรงดึงเบาๆ ตามเส้นใยเฉพาะตอนลากโหนด เพื่อให้ลูกข้างเคียงขยับคล้อยตามอย่างเป็นธรรมชาติ
+      if (dragged) {
+        state.edges.forEach(e => {
+          const a = state.rootNodeMap.get(e.source);
+          const b = state.rootNodeMap.get(e.target);
+          if (!a || !b) return;
+          if (a !== dragged && b !== dragged) return;
+          const other = a === dragged ? b : a;
+          const dx = dragged.x - other.x;
+          const dy = dragged.y - other.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const maxLen = dragged.r + other.r + 220;
+          if (dist > maxLen) {
+            const pull = (dist - maxLen) * 0.015;
+            other.vx += (dx / dist) * pull;
+            other.vy += (dy / dist) * pull;
+          }
+        });
+      }
+
+      // อัปเดตความเร็ว + แรงหน่วง (Damping)
+      state.rootNodes.forEach(n => {
+        if (n === dragged) { n.vx = 0; n.vy = 0; return; }
+        n.x += n.vx;
+        n.y += n.vy;
+        n.vx *= 0.84;
+        n.vy *= 0.84;
+      });
+
+      // ตรวจจับการชนและผลักเบียดทุกเฟรม (2 รอบต่อเฟรมเพื่อความแข็งแรงไม่ซ้อนกันเด็ดขาด)
+      resolveCollisions(state.rootNodes, 22, dragged, 0.48);
+      resolveCollisions(state.rootNodes, 22, dragged, 0.48);
+    }
+
+    // ชั้นที่ 2: วงโคจร 4 ชั้น A1–B2 (หมุนได้ + แตกวงย่อยไม่ให้ซ้อนกัน)
+    function layoutOrbit(rootObj) {
+      state.orbitNodes = [];
+      state.orbitRings = [];
+
+      const byLevel = { A1: [], A2: [], B1: [], B2: [] };
+      rootObj.words.forEach(w => {
+        if (state.activeLevels.has(w.level)) byLevel[w.level].push(w);
+      });
+
+      let currentR = 128;
+      const wordR = 32;
+      const minGap = wordR * 2.65;
+      let ringIdx = 0;
+
+      LEVELS.forEach(lvl => {
+        const list = byLevel[lvl];
+        if (!list.length) return;
+
+        let idx = 0;
+        let sub = 0;
+        while (idx < list.length) {
+          const cap = Math.max(6, Math.floor((2 * Math.PI * currentR) / minGap));
+          const chunk = list.slice(idx, idx + cap);
+          const dir = ringIdx % 2 === 0 ? 1 : -1;
+          const speed = dir * (0.0022 / (1 + ringIdx * 0.25));
+
+          state.orbitRings.push({ level: lvl, r: currentR, label: sub === 0 ? lvl : '' });
+
+          chunk.forEach((w, i) => {
+            const angle = -Math.PI / 2 + sub * 0.3 + (i / chunk.length) * Math.PI * 2;
+            state.orbitNodes.push({
+              type: 'word',
+              data: w,
+              orbitR: currentR,
+              angle,
+              orbitSpeed: speed,
+              x: Math.cos(angle) * currentR,
+              y: Math.sin(angle) * currentR,
+              r: wordR,
+              phase: Math.random() * Math.PI * 2
+            });
+          });
+
+          idx += cap;
+          sub++;
+          ringIdx++;
+          currentR += 88;
+        }
+        currentR += 18;
+      });
+    }
+
+    // ชั้นที่ 3 & 4: ใยคำพ้องความหมาย + สายลูกแก้วประโยคตัวอย่าง
+    function layoutSynonymWeb(wordObj) {
+      const syns = wordObj.synonyms || [];
+      const orbitR = syns.length > 6 ? 215 : 180;
+
+      state.synNodes = syns.map((s, i) => {
+        const angle = -Math.PI / 2 + (i / Math.max(syns.length, 1)) * Math.PI * 2;
+        return {
+          type: 'synonym',
+          data: s,
+          orbitR,
+          angle,
+          orbitSpeed: 0.0012,
+          x: Math.cos(angle) * orbitR,
+          y: Math.sin(angle) * orbitR + 30,
+          r: 36,
+          phase: Math.random() * Math.PI * 2
+        };
+      });
+
+      const tokens = (wordObj.example || '').split(/\s+/).filter(Boolean).slice(0, 12);
+      const spacing = 78;
+      const startX = -((tokens.length - 1) * spacing) / 2;
+      const cleanTarget = wordObj.word.toLowerCase();
+
+      state.sentenceNodes = tokens.map((tok, i) => ({
+        type: 'sentence',
+        text: tok,
+        x: startX + i * spacing,
+        y: -218 + Math.sin(i * 0.75) * 12,
+        r: Math.min(34, Math.max(22, tok.length * 3.8 + 11)),
+        isTarget: tok.toLowerCase().replace(/[^a-z-]/g, '').includes(cleanTarget)
+      }));
+    }
+
+    // =========================================================================
+    // 6. การเปลี่ยนโหมดและอัปเดต UI
+    // =========================================================================
+    function getIpa(obj) { return state.accent === 'uk' ? obj.ipa_uk : obj.ipa_us; }
+
+    function updateMasteredBadge() {
+      document.getElementById('masteredBadge').textContent = `★ จำได้ ${state.mastered.size}`;
+    }
+
+    function enterNetworkMode() {
+      state.mode = 'network';
+      state.currentRoot = null;
+      state.wordTrail = [];
+      state.selectedSyn = null;
+      state.synQuizMode = false;
+
+      document.getElementById('detailPanel').classList.remove('open');
+      document.getElementById('orbitToggleBtn').style.display = 'none';
+      document.getElementById('synQuizBtn').style.display = 'none';
+      document.getElementById('synQuizBtn').classList.remove('active');
+
+      fitCameraToNodes(state.rootNodes, 0.84);
+      renderBreadcrumbs();
+      renderSidebar();
+    }
+
+    function enterOrbitMode(rootObj) {
+      state.mode = 'orbit';
+      state.currentRoot = rootObj;
+      state.wordTrail = [];
+      state.selectedSyn = null;
+      state.synQuizMode = false;
+
+      document.getElementById('detailPanel').classList.remove('open');
+      document.getElementById('orbitToggleBtn').style.display = 'inline-flex';
+      document.getElementById('synQuizBtn').style.display = 'none';
+      document.getElementById('synQuizBtn').classList.remove('active');
+
+      layoutOrbit(rootObj);
+      const maxR = state.orbitRings.length ? state.orbitRings[state.orbitRings.length - 1].r + 75 : 220;
+      const fitZoom = Math.min(1.02, Math.min(state.width - 320, state.height - 190) / (maxR * 2));
+      state.cam.tx = state.width > 768 ? -40 : 0;
+      state.cam.ty = 18;
+      state.cam.tzoom = Math.max(0.28, fitZoom);
+
+      renderBreadcrumbs();
+      renderSidebar();
+    }
+
+    function enterSynonymMode(wordObj, resetTrail = false) {
+      state.mode = 'synonym';
+      if (resetTrail) state.wordTrail = [wordObj];
+      else {
+        const idx = state.wordTrail.findIndex(w => w.word.toLowerCase() === wordObj.word.toLowerCase());
+        if (idx >= 0) state.wordTrail = state.wordTrail.slice(0, idx + 1);
+        else state.wordTrail.push(wordObj);
+      }
+      state.selectedSyn = null;
+      state.revealedSyns.clear();
+
+      layoutSynonymWeb(wordObj);
+      state.cam.tx = state.width > 768 ? 50 : 0;
+      state.cam.ty = -22;
+      state.cam.tzoom = state.width < 768 ? 0.7 : 0.94;
+
+      document.getElementById('orbitToggleBtn').style.display = 'inline-flex';
+      document.getElementById('synQuizBtn').style.display = 'inline-flex';
+      renderBreadcrumbs();
+      renderSidebar();
+      renderDetailPanel(wordObj, null);
+    }
+
+    function drillIntoSynonym(synObj) {
+      const found = state.wordIndex.get(synObj.word.toLowerCase());
+      if (found) {
+        state.currentRoot = found.rootObj;
+        enterSynonymMode(found.wordObj, false);
+        return;
+      }
+
+      const related = [];
+      state.wordIndex.forEach(({ wordObj, rootObj }) => {
+        if ((wordObj.synonyms || []).some(s => s.word.toLowerCase() === synObj.word.toLowerCase())) {
+          related.push({
+            word: wordObj.word, level: wordObj.level,
+            ipa_uk: wordObj.ipa_uk, ipa_us: wordObj.ipa_us,
+            meaning_th: wordObj.meaning_th, nuance: 'คำเชื่อมโยงในคลัง',
+            root_id: rootObj.id, root_label: rootObj.label
+          });
+        }
+      });
+
+      enterSynonymMode({
+        word: synObj.word, pos: '', level: synObj.level,
+        ipa_uk: synObj.ipa_uk, ipa_us: synObj.ipa_us,
+        meaning_th: synObj.meaning_th || 'คำพ้องความหมายเสริม',
+        example: `Try using "${synObj.word}" in a sentence.`,
+        example_th: `ลองนำคำว่า "${synObj.word}" ไปแต่งประโยค`,
+        etymology: 'คำพ้องเสริมภายนอกชุดรากหลัก',
+        morphemes: [{ part: synObj.word, role: 'root', meaning: 'คำพ้องเสริม' }],
+        synonyms: related.slice(0, 8)
+      }, false);
+    }
+
+    function fitCameraToNodes(nodes, pad = 0.84) {
+      if (!nodes.length) return;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      nodes.forEach(n => {
+        minX = Math.min(minX, n.x - n.r);
+        maxX = Math.max(maxX, n.x + n.r);
+        minY = Math.min(minY, n.y - n.r);
+        maxY = Math.max(maxY, n.y + n.r);
+      });
+      const bw = Math.max(220, maxX - minX);
+      const bh = Math.max(220, maxY - minY);
+      const availW = state.width - (state.width > 768 ? 310 : 40);
+      const availH = state.height - 170;
+      state.cam.tx = (minX + maxX) / 2 - (state.width > 768 ? 105 : 0);
+      state.cam.ty = (minY + maxY) / 2;
+      state.cam.tzoom = Math.min(1.05, Math.max(0.16, Math.min(availW / bw, availH / bh) * pad));
+    }
+
+    function renderBreadcrumbs() {
+      const bar = document.getElementById('breadcrumbBar');
+      const items = [{ label: '🌌 จักรวาลรากศัพท์', onClick: enterNetworkMode }];
+      if (state.currentRoot) {
+        items.push({ label: state.currentRoot.label, onClick: () => enterOrbitMode(state.currentRoot) });
+      }
+      state.wordTrail.forEach((w, idx) => {
+        items.push({
+          label: w.word,
+          onClick: () => { state.wordTrail = state.wordTrail.slice(0, idx); enterSynonymMode(w, false); }
+        });
+      });
+
+      bar.innerHTML = '';
+      items.forEach((item, idx) => {
+        if (idx > 0) {
+          const sep = document.createElement('span');
+          sep.className = 'crumb-sep';
+          sep.textContent = '›';
+          bar.appendChild(sep);
+        }
+        const el = document.createElement('span');
+        const isLast = idx === items.length - 1;
+        el.className = 'crumb' + (isLast ? ' current' : '');
+        el.textContent = item.label;
+        if (!isLast) el.onclick = item.onClick;
+        bar.appendChild(el);
+      });
+    }
+
+    function renderSidebar() {
+      const title = document.getElementById('sidebarTitle');
+      const count = document.getElementById('sidebarCount');
+      const body = document.getElementById('sidebarBody');
+      body.innerHTML = '';
+
+      if (state.mode === 'network') {
+        title.textContent = '🏆 อันดับรากศัพท์ (B2)';
+        count.textContent = `${state.roots.length} ราก`;
+        state.roots.forEach((r, idx) => {
+          const div = document.createElement('div');
+          div.className = 'rank-item';
+          const barSegs = LEVELS.map(l =>
+            `<div style="width:${r.total ? (r.stats[l] / r.total) * 100 : 0}%;background:${LEVEL_COLORS[l]}"></div>`
+          ).join('');
+          div.innerHTML = `
+            <div class="rank-top">
+              <span>${idx + 1}. ${esc(r.label)}</span>
+              <span style="color:var(--b2);font-size:11px;">B2:${r.stats.B2} · ${r.total} คำ</span>
+            </div>
+            <div class="rank-sub">${esc(r.meaning || 'กลุ่มคำศัพท์')}</div>
+            <div class="mini-bar">${barSegs}</div>
+          `;
+          div.onclick = () => enterOrbitMode(r);
+          body.appendChild(div);
+        });
+      } else if (state.mode === 'orbit' && state.currentRoot) {
+        const words = state.currentRoot.words.filter(w => state.activeLevels.has(w.level));
+        title.textContent = `🪐 ${state.currentRoot.label}`;
+        count.textContent = `${words.length} คำ`;
+        words.forEach(w => {
+          const star = state.mastered.has(w.word.toLowerCase()) ? ' ★' : '';
+          const div = document.createElement('div');
+          div.className = 'rank-item';
+          div.innerHTML = `
+            <div class="rank-top">
+              <span>${esc(w.word)}<span style="color:var(--gold)">${star}</span></span>
+              <span class="pill pill-${w.level}">${w.level}</span>
+            </div>
+            <div class="rank-sub mono">${esc(getIpa(w))} · ${esc(w.meaning_th)}</div>
+          `;
+          div.onclick = () => enterSynonymMode(w, true);
+          body.appendChild(div);
+        });
+      } else if (state.mode === 'synonym') {
+        const cur = state.wordTrail[state.wordTrail.length - 1];
+        const syns = cur?.synonyms || [];
+        const revCount = syns.filter(s => state.revealedSyns.has(s.word)).length;
+        title.textContent = state.synQuizMode
+          ? `🎯 เฉลยแล้ว ${revCount}/${syns.length}`
+          : `🔗 คำพ้องของ "${cur.word}"`;
+        count.textContent = `${syns.length} คำ`;
+
+        if (!syns.length) {
+          body.innerHTML = `<div style="padding:12px;font-size:12px;color:var(--text-muted);">ยังไม่มีคำพ้องเชื่อมโยง</div>`;
+        }
+        syns.forEach(s => {
+          const masked = state.synQuizMode && !state.revealedSyns.has(s.word);
+          const div = document.createElement('div');
+          div.className = 'rank-item';
+          div.innerHTML = `
+            <div class="rank-top">
+              <span>${masked ? '•••••• (คลิกเฉลย)' : esc(s.word)}</span>
+              <span class="pill pill-${s.level}">${s.level}</span>
+            </div>
+            <div class="rank-sub mono">${esc(getIpa(s))} · ${esc(s.meaning_th)}</div>
+            <div class="rank-sub" style="color:var(--syn);">${esc(s.nuance)}</div>
+          `;
+          div.onclick = () => {
+            if (masked) state.revealedSyns.add(s.word);
+            state.selectedSyn = s;
+            renderDetailPanel(cur, s);
+            renderSidebar();
+          };
+          div.ondblclick = () => drillIntoSynonym(s);
+          body.appendChild(div);
+        });
+      }
+    }
+
+    function renderDetailPanel(wordObj, synObj) {
+      const panel = document.getElementById('detailPanel');
+      const box = document.getElementById('detailContent');
+      panel.classList.add('open');
+
+      const isMastered = state.mastered.has(wordObj.word.toLowerCase());
+
+      // สร้างชิปหน่วยคำ (Prefix + Root + Suffix)
+      const morphHtml = (wordObj.morphemes || []).map((m, idx) => {
+        const cls = m.role === 'prefix' ? 'morph-prefix' : m.role === 'suffix' ? 'morph-suffix' : 'morph-root';
+        const roleTag = m.role === 'prefix' ? 'อุปสรรค' : m.role === 'suffix' ? 'ปัจจัย' : 'รากศัพท์';
+        return `${idx > 0 ? '<span class="morph-plus">+</span>' : ''}
+          <div class="morph-chip ${cls}">
+            <strong>${esc(m.part)}</strong>
+            <span>${roleTag}: ${esc(m.meaning)}</span>
+          </div>`;
+      }).join('');
+
+      let synHtml = '';
+      if (synObj) {
+        const canWarp = synObj.root_id && state.rootMap.has(synObj.root_id);
+        synHtml = `
+          <div class="info-box" style="border-color:var(--syn);">
+            <div class="info-label" style="color:var(--syn);">
+              <span>✨ เปรียบเทียบคำพ้องที่เลือก</span>
+              <span class="pill pill-${synObj.level}">${synObj.level}</span>
+            </div>
+            <div style="font-size:18px;font-weight:800;margin-bottom:4px;">${esc(synObj.word)}</div>
+            <div style="font-size:13px;margin-bottom:6px;">${esc(synObj.meaning_th || '-')} · <span style="color:var(--syn);font-weight:600;">${esc(synObj.nuance)}</span></div>
+
+            <div class="ipa-row">
+              <div><strong style="font-size:11px;">🇬🇧 UK</strong> <span class="mono ipa-code">${esc(synObj.ipa_uk)}</span></div>
+              <div class="ipa-actions">
+                <button class="btn btn-sm" id="synUkBtn">🔊</button>
+                <button class="btn btn-sm" id="synUkSlowBtn">🐢</button>
+              </div>
+            </div>
+            <div class="ipa-row">
+              <div><strong style="font-size:11px;">🇺🇸 US</strong> <span class="mono ipa-code">${esc(synObj.ipa_us)}</span></div>
+              <div class="ipa-actions">
+                <button class="btn btn-sm" id="synUsBtn">🔊</button>
+                <button class="btn btn-sm" id="synUsSlowBtn">🐢</button>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;">
+              <button class="btn btn-primary" id="drillSynBtn">เจาะลึกคำพ้องต่อ →</button>
+              ${canWarp ? `<button class="btn" id="warpRootBtn">↗ ราก ${esc(synObj.root_label || synObj.root_id)}</button>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      box.innerHTML = `
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div class="word-title">${esc(wordObj.word)}</div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button class="btn btn-sm ${isMastered ? 'active' : ''}" id="toggleMasterBtn" title="ทำเครื่องหมายว่าจำคำนี้ได้แล้ว">
+                ${isMastered ? '★ จำได้แล้ว' : '☆ ปักหมุดจำ'}
+              </button>
+              <span class="pill pill-${wordObj.level}">${wordObj.level}</span>
+            </div>
+          </div>
+          <div style="font-size:14px;font-weight:600;margin-top:6px;">
+            ${wordObj.pos ? `<em style="color:var(--text-muted);font-weight:500;">(${esc(wordObj.pos)})</em> ` : ''}${esc(wordObj.meaning_th)}
+          </div>
+          ${wordObj.definition_en && wordObj.definition_en !== wordObj.meaning_th
+            ? `<div style="font-size:11px;color:var(--text-muted);margin-top:3px;">EN: ${esc(wordObj.definition_en)}</div>` : ''}
+        </div>
+
+        <!-- การ์ดฟังเสียงแยกสำเนียง UK และ US -->
+        <div class="info-box">
+          <div class="info-label">🔊 การออกเสียง IPA แยกสำเนียง (ปกติ 1.0x / ช้า 0.7x)</div>
+          <div class="ipa-row">
+            <div><strong style="font-size:11px;">🇬🇧 UK</strong> <span class="mono ipa-code">${esc(wordObj.ipa_uk)}</span></div>
+            <div class="ipa-actions">
+              <button class="btn btn-sm" id="ukPlayBtn">🔊 1.0x</button>
+              <button class="btn btn-sm" id="ukSlowBtn">🐢 0.7x</button>
+            </div>
+          </div>
+          <div class="ipa-row">
+            <div><strong style="font-size:11px;">🇺🇸 US</strong> <span class="mono ipa-code">${esc(wordObj.ipa_us)}</span></div>
+            <div class="ipa-actions">
+              <button class="btn btn-sm" id="usPlayBtn">🔊 1.0x</button>
+              <button class="btn btn-sm" id="usSlowBtn">🐢 0.7x</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- การ์ดโครงสร้างรากศัพท์แบบละเอียด -->
+        <div class="info-box">
+          <div class="info-label">🧬 โครงสร้างรากศัพท์และการประกอบคำ</div>
+          <div class="morph-row">${morphHtml}</div>
+          <div style="font-size:12px;color:var(--text);">${esc(wordObj.etymology)}</div>
+        </div>
+
+        <!-- การ์ดประโยคตัวอย่าง -->
+        <div class="info-box">
+          <div class="info-label">💬 ประโยคตัวอย่าง (คลิกลูกแก้วด้านบนฟังทีละคำได้)</div>
+          <div style="font-weight:600;margin-bottom:4px;">"${esc(wordObj.example)}"</div>
+          ${wordObj.example_th ? `<div style="color:var(--text-muted);font-size:12px;margin-bottom:8px;">${esc(wordObj.example_th)}</div>` : ''}
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" id="exUkBtn">🇬🇧 ฟังประโยค UK</button>
+            <button class="btn btn-sm" id="exUsBtn">🇺🇸 ฟังประโยค US</button>
+          </div>
+        </div>
+
+        ${synHtml}
+      `;
+
+      // ผูกอีเวนต์ปุ่มฟังเสียงและปุ่มนำทางทั้งหมด
+      document.getElementById('ukPlayBtn').onclick = () => speakText(wordObj.word, 'uk', 1.0);
+      document.getElementById('ukSlowBtn').onclick = () => speakText(wordObj.word, 'uk', 0.7);
+      document.getElementById('usPlayBtn').onclick = () => speakText(wordObj.word, 'us', 1.0);
+      document.getElementById('usSlowBtn').onclick = () => speakText(wordObj.word, 'us', 0.7);
+      document.getElementById('exUkBtn').onclick = () => speakText(wordObj.example, 'uk', 0.94);
+      document.getElementById('exUsBtn').onclick = () => speakText(wordObj.example, 'us', 0.94);
+
+      document.getElementById('toggleMasterBtn').onclick = () => {
+        const key = wordObj.word.toLowerCase();
+        if (state.mastered.has(key)) state.mastered.delete(key);
+        else state.mastered.add(key);
+        localStorage.setItem('vu_mastered', JSON.stringify([...state.mastered]));
+        updateMasteredBadge();
+        renderDetailPanel(wordObj, synObj);
+        renderSidebar();
+      };
+
+      if (synObj) {
+        document.getElementById('synUkBtn').onclick = () => speakText(synObj.word, 'uk', 1.0);
+        document.getElementById('synUkSlowBtn').onclick = () => speakText(synObj.word, 'uk', 0.7);
+        document.getElementById('synUsBtn').onclick = () => speakText(synObj.word, 'us', 1.0);
+        document.getElementById('synUsSlowBtn').onclick = () => speakText(synObj.word, 'us', 0.7);
+        document.getElementById('drillSynBtn').onclick = () => drillIntoSynonym(synObj);
+        const warpBtn = document.getElementById('warpRootBtn');
+        if (warpBtn) warpBtn.onclick = () => enterOrbitMode(state.rootMap.get(synObj.root_id));
+      }
+    }
+
+    // =========================================================================
+    // 7. วาดจักรวาลลูกแก้วเรืองแสงบน Canvas 2D
+    // =========================================================================
+    function isLight() { return state.theme === 'light'; }
+
+    function drawBackgroundStars() {
+      if (isLight()) return;
+      ctx.save();
+      state.stars.forEach(s => {
+        const alpha = 0.25 + Math.sin(state.time * 1.4 + s.phase) * 0.22;
+        ctx.fillStyle = `rgba(226, 232, 240, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x * state.width, s.y * state.height, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawGlassOrb(x, y, r, color, hovered = false, mastered = false) {
+      const light = isLight();
+      ctx.save();
+
+      // รัศมีเรืองแสงด้านหลัง
+      if (hovered || !light) {
+        const halo = ctx.createRadialGradient(x, y, r * 0.6, x, y, r * (hovered ? 1.7 : 1.4));
+        halo.addColorStop(0, color + (hovered ? '55' : '28'));
+        halo.addColorStop(1, color + '00');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(x, y, r * (hovered ? 1.7 : 1.4), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // ตัวลูกแก้วโปร่งแสง 3 มิติ
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      const grad = ctx.createRadialGradient(x - r * 0.32, y - r * 0.34, r * 0.08, x, y, r);
+      if (light) {
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.55, color + '2c');
+        grad.addColorStop(1, color + '72');
+      } else {
+        grad.addColorStop(0, color + '70');
+        grad.addColorStop(0.55, color + '28');
+        grad.addColorStop(1, color + '99');
+      }
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.lineWidth = hovered ? 2.6 : 1.5;
+      ctx.strokeStyle = hovered ? '#ffffff' : (mastered ? '#fbbf24' : color);
+      ctx.stroke();
+
+      // แสงสะท้อนแก้วด้านบนซ้าย + ขอบแสงล่าง
+      ctx.beginPath();
+      ctx.ellipse(x - r * 0.28, y - r * 0.36, r * 0.34, r * 0.16, -0.52, 0, Math.PI * 2);
+      ctx.fillStyle = light ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.34)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(x, y, r - 2, 0.25 * Math.PI, 0.75 * Math.PI);
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCefrRing(x, y, r, stats, total) {
+      if (!total) return;
+      let start = -Math.PI / 2;
+      ctx.lineWidth = 3.5;
+      LEVELS.forEach(l => {
+        if (!stats[l]) return;
+        const sweep = (stats[l] / total) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(x, y, r + 5, start, start + Math.max(0.02, sweep - 0.04));
+        ctx.strokeStyle = LEVEL_COLORS[l];
+        ctx.stroke();
+        start += sweep;
+      });
+    }
+
+    function screenToWorld(sx, sy) {
+      return {
+        x: (sx - state.width / 2) / state.cam.zoom + state.cam.x,
+        y: (sy - state.height / 2) / state.cam.zoom + state.cam.y
+      };
+    }
+
+    function renderFrame() {
+      state.time += 0.016;
+      state.cam.x += (state.cam.tx - state.cam.x) * 0.12;
+      state.cam.y += (state.cam.ty - state.cam.y) * 0.12;
+      state.cam.zoom += (state.cam.tzoom - state.cam.zoom) * 0.12;
+
+      ctx.clearRect(0, 0, state.width, state.height);
+      drawBackgroundStars();
+
+      ctx.save();
+      ctx.translate(state.width / 2, state.height / 2);
+      ctx.scale(state.cam.zoom, state.cam.zoom);
+      ctx.translate(-state.cam.x, -state.cam.y);
+
+      const textCol = isLight() ? '#0f172a' : '#f8fafc';
+      const mutedCol = isLight() ? '#475569' : '#94a3b8';
+      const halfW = (state.width / 2) / state.cam.zoom + 120;
+      const halfH = (state.height / 2) / state.cam.zoom + 120;
+      const inView = (x, y) => Math.abs(x - state.cam.x) <= halfW && Math.abs(y - state.cam.y) <= halfH;
+
+      // ---------- ชั้น 1: จักรวาลรากศัพท์ (Live Collision Physics) ----------
+      if (state.mode === 'network') {
+        stepNetworkPhysics();
+        const hov = state.pointer.hover;
+
+        state.edges.forEach(e => {
+          const a = state.rootNodeMap.get(e.source);
+          const b = state.rootNodeMap.get(e.target);
+          if (!a || !b) return;
+          if (!inView(a.x, a.y) && !inView(b.x, b.y)) return;
+
+          const active = hov && (hov === a || hov === b);
+          const mx = (a.x + b.x) * 0.5 + (b.y - a.y) * 0.08;
+          const my = (a.y + b.y) * 0.5 - (b.x - a.x) * 0.08;
+
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.quadraticCurveTo(mx, my, b.x, b.y);
+          ctx.lineWidth = active ? 2.4 : Math.min(2.2, 0.7 + e.weight * 0.2);
+          ctx.strokeStyle = active
+            ? '#38bdf8'
+            : (isLight() ? 'rgba(15,23,42,0.13)' : 'rgba(148,163,184,0.18)');
+          ctx.stroke();
+
+          if (active) {
+            const t = (state.time * 0.85) % 1;
+            const px = (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * mx + t * t * b.x;
+            const py = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * my + t * t * b.y;
+            ctx.beginPath();
+            ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+          }
+        });
+
+        state.rootNodes.forEach(n => {
+          if (!inView(n.x, n.y)) return;
+          const hovered = hov === n || state.pointer.dragNode === n;
+          const domLvl = LEVELS.reduce((best, l) => (n.data.stats[l] >= n.data.stats[best] ? l : best), 'A1');
+          drawGlassOrb(n.x, n.y, n.r, LEVEL_COLORS[domLvl], hovered);
+          drawCefrRing(n.x, n.y, n.r, n.data.stats, n.data.total);
+
+          if (state.cam.zoom > 0.34 || n.r > 32 || hovered) {
+            ctx.fillStyle = textCol;
+            ctx.font = `700 ${Math.max(10, Math.min(13, n.r * 0.34))}px Inter, "Noto Sans Thai"`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(n.data.label, n.x, n.y - (state.cam.zoom > 0.52 ? 5 : 0));
+
+            if (state.cam.zoom > 0.52 || hovered) {
+              ctx.fillStyle = mutedCol;
+              ctx.font = '10px "Noto Sans Thai", Inter';
+              ctx.fillText(`${n.data.total} คำ`, n.x, n.y + 10);
+            }
+          }
+        });
+      }
+
+      // ---------- ชั้น 2: วงโคจร 4 ระดับ (หมุน + สายใยโค้งเรืองแสง) ----------
+      if (state.mode === 'orbit' && state.currentRoot) {
+        const slow = state.pointer.hover ? 0.1 : 1;
+        if (!state.orbitPaused) {
+          state.orbitNodes.forEach(n => {
+            n.angle += n.orbitSpeed * slow;
+            n.x = Math.cos(n.angle) * n.orbitR;
+            n.y = Math.sin(n.angle) * n.orbitR;
+          });
+        }
+
+        state.orbitRings.forEach(ring => {
+          ctx.beginPath();
+          ctx.arc(0, 0, ring.r, 0, Math.PI * 2);
+          ctx.setLineDash([6, 6]);
+          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = LEVEL_COLORS[ring.level] + '55';
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (ring.label) {
+            ctx.fillStyle = LEVEL_COLORS[ring.level];
+            ctx.font = '800 11px Inter';
+            ctx.textAlign = 'center';
+            ctx.fillText(ring.label, 0, -ring.r - 9);
+          }
+        });
+
+        // สายใยเชื่อมจากรากศัพท์ไปยังทุกคำ
+        state.orbitNodes.forEach(n => {
+          const hovered = state.pointer.hover === n;
+          const col = LEVEL_COLORS[n.data.level];
+          const midA = n.angle + (n.orbitSpeed > 0 ? 0.14 : -0.14);
+          const cx = Math.cos(midA) * (n.orbitR * 0.54);
+          const cy = Math.sin(midA) * (n.orbitR * 0.54);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(cx, cy, n.x, n.y);
+          ctx.lineWidth = hovered ? 2.8 : 1.25;
+          ctx.strokeStyle = hovered ? col : (col + (isLight() ? '55' : '45'));
+          if (hovered) { ctx.shadowColor = col; ctx.shadowBlur = 14; }
+          ctx.stroke();
+
+          if (hovered) {
+            const t = (state.time * 0.95) % 1;
+            const px = 2 * (1 - t) * t * cx + t * t * n.x;
+            const py = 2 * (1 - t) * t * cy + t * t * n.y;
+            ctx.beginPath();
+            ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+
+        // ลูกแก้วรากศัพท์ตรงกลาง
+        drawGlassOrb(0, 0, 56, '#38bdf8', false);
+        ctx.fillStyle = textCol;
+        ctx.font = '800 14px Inter';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(state.currentRoot.label, 0, -8);
+        ctx.fillStyle = mutedCol;
+        ctx.font = '11px "Noto Sans Thai"';
+        ctx.fillText(state.currentRoot.meaning, 0, 12);
+
+        // ลูกแก้วคำศัพท์ในวงโคจร
+        state.orbitNodes.forEach(n => {
+          if (!inView(n.x, n.y)) return;
+          const hovered = state.pointer.hover === n;
+          const mastered = state.mastered.has(n.data.word.toLowerCase());
+          drawGlassOrb(n.x, n.y, n.r, LEVEL_COLORS[n.data.level], hovered, mastered);
+
+          ctx.fillStyle = textCol;
+          ctx.font = '700 11px Inter';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(n.data.word + (mastered ? ' ★' : ''), n.x, n.y - 6);
+
+          ctx.fillStyle = mutedCol;
+          ctx.font = '9px "JetBrains Mono", monospace';
+          ctx.fillText(getIpa(n.data), n.x, n.y + 8);
+
+          if ((n.data.synonyms || []).length) {
+            ctx.fillStyle = '#a78bfa';
+            ctx.font = '600 9px "Noto Sans Thai"';
+            ctx.fillText(`${n.data.synonyms.length} พ้อง`, n.x, n.y + n.r + 12);
+          }
+        });
+      }
+
+      // ---------- ชั้น 3 & 4: ใยคำพ้องความหมาย + สายประโยค ----------
+      if (state.mode === 'synonym' && state.wordTrail.length) {
+        const cur = state.wordTrail[state.wordTrail.length - 1];
+        const centerY = 30;
+        const synSlow = (state.pointer.hover || state.selectedSyn) ? 0.08 : 1;
+
+        if (!state.orbitPaused) {
+          state.synNodes.forEach(n => {
+            n.angle += n.orbitSpeed * synSlow;
+            n.x = Math.cos(n.angle) * n.orbitR;
+            n.y = Math.sin(n.angle) * n.orbitR + centerY;
+          });
+        }
+
+        // สายลูกแก้วประโยคตัวอย่างด้านบน
+        for (let i = 0; i < state.sentenceNodes.length - 1; i++) {
+          const a = state.sentenceNodes[i], b = state.sentenceNodes[i + 1];
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = isLight() ? 'rgba(15,23,42,0.18)' : 'rgba(148,163,184,0.32)';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+        state.sentenceNodes.forEach(sn => {
+          const hovered = state.pointer.hover === sn;
+          const col = sn.isTarget ? LEVEL_COLORS[cur.level] : '#64748b';
+          drawGlassOrb(sn.x, sn.y, sn.r, col, sn.isTarget || hovered);
+          ctx.fillStyle = textCol;
+          ctx.font = `${sn.isTarget ? 700 : 500} 11px Inter`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(sn.text, sn.x, sn.y);
+        });
+
+        // เส้นใยโค้งเชื่อมคำพ้อง + ป้าย Nuance
+        state.synNodes.forEach(n => {
+          const active = state.selectedSyn === n.data || state.pointer.hover === n;
+          const cx = n.x * 0.52 + (n.y - centerY) * 0.1;
+          const cy = (centerY + n.y) * 0.5 - n.x * 0.1;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(0, centerY);
+          ctx.quadraticCurveTo(cx, cy, n.x, n.y);
+          ctx.lineWidth = active ? 2.8 : 1.5;
+          ctx.strokeStyle = active ? '#a78bfa' : 'rgba(167, 139, 250, 0.45)';
+          if (active) { ctx.shadowColor = '#a78bfa'; ctx.shadowBlur = 12; }
+          ctx.stroke();
+          ctx.restore();
+
+          // ป้าย Nuance กึ่งกลางเส้นใย
+          const mx = 0.25 * 0 + 0.5 * cx + 0.25 * n.x;
+          const my = 0.25 * centerY + 0.5 * cy + 0.25 * n.y;
+          ctx.font = '10px "Noto Sans Thai"';
+          const tw = ctx.measureText(n.data.nuance).width + 14;
+          ctx.fillStyle = isLight() ? 'rgba(255,255,255,0.92)' : 'rgba(15,23,42,0.88)';
+          ctx.beginPath();
+          ctx.roundRect(mx - tw / 2, my - 9, tw, 18, 9);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(167,139,250,0.45)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.fillStyle = isLight() ? '#6d28d9' : '#d8b4fe';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(n.data.nuance, mx, my);
+        });
+
+        // ลูกแก้วคำศูนย์กลาง
+        drawGlassOrb(0, centerY, 58, LEVEL_COLORS[cur.level], true, state.mastered.has(cur.word.toLowerCase()));
+        ctx.fillStyle = textCol;
+        ctx.font = '800 16px Inter';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(cur.word, 0, centerY - 12);
+        ctx.fillStyle = isLight() ? '#0284c7' : '#7dd3fc';
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.fillText(getIpa(cur), 0, centerY + 6);
+        ctx.fillStyle = mutedCol;
+        ctx.font = '10px "Noto Sans Thai"';
+        ctx.fillText((cur.meaning_th || '').slice(0, 18), 0, centerY + 23);
+
+        // ลูกแก้วคำพ้องรอบตัว
+        state.synNodes.forEach(n => {
+          const hovered = state.pointer.hover === n || state.selectedSyn === n.data;
+          const masked = state.synQuizMode && !state.revealedSyns.has(n.data.word);
+          drawGlassOrb(n.x, n.y, n.r, '#a78bfa', hovered);
+
+          ctx.fillStyle = textCol;
+          ctx.font = '700 12px Inter';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(masked ? '••••' : n.data.word, n.x, n.y - 7);
+
+          ctx.fillStyle = mutedCol;
+          ctx.font = '9px "JetBrains Mono", monospace';
+          ctx.fillText(getIpa(n.data), n.x, n.y + 8);
+
+          if (n.data.root_label) {
+            ctx.fillStyle = LEVEL_COLORS[n.data.level];
+            ctx.font = '700 9px Inter';
+            ctx.fillText(`↗ ${n.data.root_label}`, n.x, n.y + n.r + 13);
+          }
+        });
+      }
+
+      ctx.restore();
+      requestAnimationFrame(renderFrame);
+    }
+
+    // =========================================================================
+    // 8. การโต้ตอบกับ Canvas + การ์ดลอย Tooltip
+    // =========================================================================
+    function hitTest(wx, wy) {
+      if (state.mode === 'network') {
+        for (let i = state.rootNodes.length - 1; i >= 0; i--) {
+          const n = state.rootNodes[i];
+          if (Math.hypot(wx - n.x, wy - n.y) <= n.r + 6) return n;
+        }
+      } else if (state.mode === 'orbit') {
+        for (let i = state.orbitNodes.length - 1; i >= 0; i--) {
+          const n = state.orbitNodes[i];
+          if (Math.hypot(wx - n.x, wy - n.y) <= n.r + 6) return n;
+        }
+      } else if (state.mode === 'synonym') {
+        for (let i = state.synNodes.length - 1; i >= 0; i--) {
+          const n = state.synNodes[i];
+          if (Math.hypot(wx - n.x, wy - n.y) <= n.r + 6) return n;
+        }
+        for (let i = state.sentenceNodes.length - 1; i >= 0; i--) {
+          const s = state.sentenceNodes[i];
+          if (Math.hypot(wx - s.x, wy - s.y) <= s.r + 4) return s;
+        }
+      }
+      return null;
+    }
+
+    function updateHoverTooltip(hit, cx, cy) {
+      const tip = document.getElementById('hoverTip');
+      if (!hit || state.pointer.down) { tip.style.display = 'none'; return; }
+
+      if (hit.type === 'root') {
+        const r = hit.data;
+        tip.innerHTML = `
+          <strong>${esc(r.label)}</strong> · <span style="color:var(--accent)">${r.total} คำ</span>
+          <div style="color:var(--text-muted);margin:3px 0;">${esc(r.meaning)}</div>
+          <div style="font-size:11px;">
+            <span style="color:var(--a1)">A1:${r.stats.A1}</span> ·
+            <span style="color:var(--a2)">A2:${r.stats.A2}</span> ·
+            <span style="color:var(--b1)">B1:${r.stats.B1}</span> ·
+            <span style="color:var(--b2)">B2:${r.stats.B2}</span>
+          </div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:4px;">คลิกเพื่อเปิดวงโคจร · ลากเพื่อย้ายเบียดลูกอื่น</div>
+        `;
+      } else if (hit.type === 'word') {
+        const w = hit.data;
+        tip.innerHTML = `
+          <strong>${esc(w.word)}</strong> <span class="pill pill-${w.level}">${w.level}</span>
+          <div class="mono" style="color:var(--accent);font-size:11px;margin:2px 0;">${esc(getIpa(w))}</div>
+          <div>${esc(w.meaning_th)}</div>
+        `;
+      } else if (hit.type === 'synonym') {
+        const s = hit.data;
+        const masked = state.synQuizMode && !state.revealedSyns.has(s.word);
+        tip.innerHTML = `
+          <strong>${masked ? 'คลิกเพื่อเฉลยคำพ้อง' : esc(s.word)}</strong>
+          <div class="mono" style="color:var(--accent);font-size:11px;">${esc(getIpa(s))}</div>
+          <div>${esc(s.meaning_th || '-')}</div>
+          <div style="color:var(--syn);font-size:11px;">${esc(s.nuance)} · ดับเบิลคลิกเจาะลึกต่อ</div>
+        `;
+      } else if (hit.type === 'sentence') {
+        tip.innerHTML = `🔊 คลิกฟังเสียงคำว่า "<strong>${esc(hit.text)}</strong>"`;
+      }
+
+      tip.style.display = 'block';
+      tip.style.left = Math.min(state.width - 255, cx + 16) + 'px';
+      tip.style.top = Math.min(state.height - 110, cy + 16) + 'px';
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      const w = screenToWorld(e.clientX, e.clientY);
+      const hit = hitTest(w.x, w.y);
+      state.pointer.down = true;
+      state.pointer.dragged = false;
+      state.pointer.sx = e.clientX;
+      state.pointer.sy = e.clientY;
+      state.pointer.cx = state.cam.tx;
+      state.pointer.cy = state.cam.ty;
+      state.pointer.dragNode = (state.mode === 'network' && hit && hit.type === 'root') ? hit : null;
+      document.getElementById('hoverTip').style.display = 'none';
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      const w = screenToWorld(e.clientX, e.clientY);
+      if (state.pointer.down) {
+        const dx = e.clientX - state.pointer.sx;
+        const dy = e.clientY - state.pointer.sy;
+        if (Math.hypot(dx, dy) > 4) state.pointer.dragged = true;
+
+        if (state.pointer.dragNode) {
+          state.pointer.dragNode.x = w.x;
+          state.pointer.dragNode.y = w.y;
+        } else {
+          state.cam.tx = state.pointer.cx - dx / state.cam.zoom;
+          state.cam.ty = state.pointer.cy - dy / state.cam.zoom;
+        }
+      } else {
+        const hit = hitTest(w.x, w.y);
+        state.pointer.hover = hit;
+        canvas.style.cursor = hit ? 'pointer' : 'grab';
+        updateHoverTooltip(hit, e.clientX, e.clientY);
+      }
+    });
+
+    canvas.addEventListener('pointerup', e => {
+      const wasDragged = state.pointer.dragged;
+      state.pointer.down = false;
+      state.pointer.dragNode = null;
+      if (wasDragged) return;
+
+      const w = screenToWorld(e.clientX, e.clientY);
+      const hit = hitTest(w.x, w.y);
+      if (!hit) return;
+
+      if (hit.type === 'root') enterOrbitMode(hit.data);
+      else if (hit.type === 'word') enterSynonymMode(hit.data, true);
+      else if (hit.type === 'sentence') speakText(hit.text.replace(/[^a-zA-Z'-]/g, ''), state.accent, 0.95);
+      else if (hit.type === 'synonym') {
+        if (state.synQuizMode) state.revealedSyns.add(hit.data.word);
+        state.selectedSyn = hit.data;
+        renderDetailPanel(state.wordTrail[state.wordTrail.length - 1], hit.data);
+        renderSidebar();
+      }
+    });
+
+    canvas.addEventListener('dblclick', e => {
+      if (state.mode !== 'synonym') return;
+      const w = screenToWorld(e.clientX, e.clientY);
+      const hit = hitTest(w.x, w.y);
+      if (hit && hit.type === 'synonym') drillIntoSynonym(hit.data);
+    });
+
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.15 : 0.87;
+      state.cam.tzoom = Math.min(2.6, Math.max(0.15, state.cam.tzoom * factor));
+    }, { passive: false });
+
+    // =========================================================================
+    // 9. โหมดฝึกจำแบบเจาะลึก (Practice Modal: IPA / คำพ้อง / รากศัพท์)
+    // =========================================================================
+    function getQuizPool() {
+      const scope = document.getElementById('quizScopeSelect').value;
+      const source = (scope === 'root' && state.currentRoot)
+        ? state.currentRoot.words.map(w => ({ wordObj: w, rootObj: state.currentRoot }))
+        : state.allWords;
+      const filtered = source.filter(e => state.activeLevels.has(e.wordObj.level));
+      return filtered.length >= 4 ? filtered : state.allWords;
+    }
+
+    function pickRandom(arr, n) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, n);
+    }
+
+    function generateQuizQuestion() {
+      const pool = getQuizPool();
+      const mode = state.quiz.mode;
+      const qBox = document.getElementById('quizQuestionBox');
+      const optBox = document.getElementById('quizOptions');
+      const fb = document.getElementById('quizFeedback');
+      fb.textContent = '';
+      state.quiz.answered = false;
+
+      let candidates = pool;
+      if (mode === 'syn') {
+        const withSyns = pool.filter(e => (e.wordObj.synonyms || []).length > 0);
+        if (withSyns.length >= 1) candidates = withSyns;
+      }
+      if (!candidates.length) {
+        qBox.innerHTML = 'ไม่มีคำศัพท์เพียงพอในขอบเขตนี้';
+        optBox.innerHTML = '';
+        return;
+      }
+
+      const target = candidates[Math.floor(Math.random() * candidates.length)];
+      const w = target.wordObj;
+      const distractors = pickRandom(pool.filter(e => e.wordObj.word !== w.word), 3);
+
+      let options = [];
+      let answerKey = '';
+
+      if (mode === 'ipa') {
+        answerKey = w.word;
+        options = pickRandom([target, ...distractors], 4).map(e => ({
+          key: e.wordObj.word,
+          label: `${e.wordObj.word} (${e.wordObj.meaning_th || e.wordObj.level})`
+        }));
+        qBox.innerHTML = `
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">ฟังเสียงและดู IPA แล้วเลือกคำศัพท์ที่ตรงกัน</div>
+          <div class="mono" style="font-size:20px;color:var(--accent);font-weight:700;margin-bottom:10px;">
+            UK: ${esc(w.ipa_uk)} · US: ${esc(w.ipa_us)}
+          </div>
+          <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+            <button class="btn" id="qSpeakUk">🇬🇧 ฟัง UK</button>
+            <button class="btn" id="qSpeakUs">🇺🇸 ฟัง US</button>
+            <button class="btn" id="qSpeakSlow">🐢 ช้า 0.7x</button>
+          </div>
+        `;
+        document.getElementById('qSpeakUk').onclick = () => speakText(w.word, 'uk', 1.0);
+        document.getElementById('qSpeakUs').onclick = () => speakText(w.word, 'us', 1.0);
+        document.getElementById('qSpeakSlow').onclick = () => speakText(w.word, state.accent, 0.7);
+        speakText(w.word, state.accent, 0.95);
+      } else if (mode === 'syn' && (w.synonyms || []).length) {
+        const synTarget = w.synonyms[0];
+        answerKey = synTarget.word;
+        const wrongWords = pickRandom(
+          pool.filter(e => e.wordObj.word !== w.word && !w.synonyms.some(s => s.word === e.wordObj.word)),
+          3
+        ).map(e => ({ key: e.wordObj.word, label: `${e.wordObj.word} (${e.wordObj.meaning_th || e.wordObj.level})` }));
+
+        options = pickRandom([
+          { key: synTarget.word, label: `${synTarget.word} (${synTarget.meaning_th || synTarget.level})` },
+          ...wrongWords
+        ], 4);
+
+        qBox.innerHTML = `
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">ข้อใดคือ "คำพ้องความหมาย" ของคำนี้?</div>
+          <div style="font-size:26px;font-weight:800;">${esc(w.word)}</div>
+          <div style="color:var(--accent);font-size:13px;margin:4px 0;">${esc(w.meaning_th)}</div>
+          <div style="font-size:11px;color:var(--syn);">คำใบ้ Nuance: ${esc(synTarget.nuance)}</div>
+        `;
+      } else {
+        answerKey = w.meaning_th || w.word;
+        options = pickRandom([target, ...distractors], 4).map(e => ({
+          key: e.wordObj.meaning_th || e.wordObj.word,
+          label: e.wordObj.meaning_th || e.wordObj.word
+        }));
+        qBox.innerHTML = `
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">วิเคราะห์รากศัพท์แล้วทายความหมาย</div>
+          <div style="font-size:25px;font-weight:800;">${esc(w.word)} <span class="pill pill-${w.level}">${w.level}</span></div>
+          <div style="font-size:12px;color:var(--accent);margin-top:6px;">รากหลัก: ${esc(target.rootObj.label)} (${esc(target.rootObj.meaning)})</div>
+        `;
+      }
+
+      state.quiz.current = { wordObj: w, answerKey };
+      optBox.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt';
+        btn.textContent = opt.label;
+        btn.onclick = () => handleQuizAnswer(btn, opt.key);
+        optBox.appendChild(btn);
+      });
+    }
+
+    function handleQuizAnswer(clickedBtn, chosenKey) {
+      if (state.quiz.answered) return;
+      state.quiz.answered = true;
+      state.quiz.total++;
+
+      const { wordObj, answerKey } = state.quiz.current;
+      const isRight = chosenKey === answerKey;
+      const fb = document.getElementById('quizFeedback');
+
+      document.querySelectorAll('.quiz-opt').forEach(b => { b.disabled = true; });
+      if (isRight) {
+        clickedBtn.classList.add('correct');
+        state.quiz.correct++;
+        state.quiz.streak++;
+        state.mastered.add(wordObj.word.toLowerCase());
+        localStorage.setItem('vu_mastered', JSON.stringify([...state.mastered]));
+        updateMasteredBadge();
+        fb.innerHTML = `<span style="color:var(--a1);font-weight:700;">✓ ถูกต้อง!</span> ${esc(wordObj.word)} — ${esc(wordObj.etymology)}`;
+      } else {
+        clickedBtn.classList.add('wrong');
+        state.quiz.streak = 0;
+        document.querySelectorAll('.quiz-opt').forEach(b => {
+          if (b.textContent.startsWith(answerKey)) b.classList.add('correct');
+        });
+        fb.innerHTML = `<span style="color:#ef4444;font-weight:700;">✕ ยังไม่ถูก</span> เฉลย: <strong>${esc(answerKey)}</strong> (${esc(wordObj.meaning_th)})`;
+      }
+
+      const pct = Math.round((state.quiz.correct / state.quiz.total) * 100);
+      document.getElementById('quizScoreText').textContent =
+        `คะแนน: ${state.quiz.correct} / ${state.quiz.total} (${pct}%)`;
+      document.getElementById('quizStreakText').textContent = `🔥 Streak: ${state.quiz.streak}`;
+    }
+
+    // =========================================================================
+    // 10. ผูกอีเวนต์ปุ่มควบคุม ค้นหา ธีม และนำเข้า JSON
+    // =========================================================================
+    const searchInput = document.getElementById('searchInput');
+    const searchResults = document.getElementById('searchResults');
+
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) { searchResults.classList.remove('open'); return; }
+
+      const matches = [];
+      state.roots.forEach(r => {
+        if (r.label.toLowerCase().includes(q) || r.meaning.toLowerCase().includes(q)) {
+          matches.push({ kind: 'root', title: r.label, sub: `ราก · ${r.meaning}`, obj: r });
+        }
+      });
+      for (const [, entry] of state.wordIndex) {
+        if (matches.length >= 16) break;
+        const w = entry.wordObj;
+        if (w.word.toLowerCase().includes(q) || (w.meaning_th || '').toLowerCase().includes(q)) {
+          matches.push({ kind: 'word', title: w.word, sub: `${w.level} · ${w.meaning_th}`, obj: entry });
+        }
+      }
+
+      searchResults.innerHTML = matches.length
+        ? matches.map((m, i) => `
+            <div class="search-item" data-idx="${i}">
+              <strong>${esc(m.title)}</strong>
+              <span class="search-sub">${esc(m.sub)}</span>
+            </div>
+          `).join('')
+        : `<div class="search-item"><span class="search-sub">ไม่พบคำที่ค้นหา</span></div>`;
+
+      searchResults.querySelectorAll('.search-item[data-idx]').forEach(el => {
+        el.onclick = () => {
+          const item = matches[Number(el.dataset.idx)];
+          searchResults.classList.remove('open');
+          searchInput.value = '';
+          if (item.kind === 'root') enterOrbitMode(item.obj);
+          else { state.currentRoot = item.obj.rootObj; enterSynonymMode(item.obj.wordObj, true); }
+        };
+      });
+      searchResults.classList.add('open');
+    });
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.search-wrap')) searchResults.classList.remove('open');
+    });
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('vu_theme', theme);
+      document.getElementById('themeToggleBtn').textContent = theme === 'dark' ? '☀️ สว่าง' : '🌙 มืด';
+    }
+
+    document.getElementById('themeToggleBtn').onclick = () => applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+    document.getElementById('brandHome').onclick = enterNetworkMode;
+    document.getElementById('sidebarToggleBtn').onclick = () => document.getElementById('sidebar').classList.toggle('collapsed');
+    document.getElementById('closeDetailBtn').onclick = () => document.getElementById('detailPanel').classList.remove('open');
+    document.getElementById('zoomInBtn').onclick = () => { state.cam.tzoom = Math.min(2.6, state.cam.tzoom * 1.25); };
+    document.getElementById('zoomOutBtn').onclick = () => { state.cam.tzoom = Math.max(0.15, state.cam.tzoom * 0.8); };
+    document.getElementById('resetViewBtn').onclick = () => {
+      if (state.mode === 'network') fitCameraToNodes(state.rootNodes, 0.84);
+      else if (state.mode === 'orbit' && state.currentRoot) enterOrbitMode(state.currentRoot);
+      else { state.cam.tx = state.width > 768 ? 50 : 0; state.cam.ty = -22; state.cam.tzoom = 0.94; }
+    };
+
+    document.getElementById('orbitToggleBtn').onclick = () => {
+      state.orbitPaused = !state.orbitPaused;
+      const btn = document.getElementById('orbitToggleBtn');
+      btn.textContent = state.orbitPaused ? '▶ หมุนต่อ' : '⏸ หยุดหมุน';
+      btn.classList.toggle('active', state.orbitPaused);
+    };
+
+    document.getElementById('synQuizBtn').onclick = () => {
+      state.synQuizMode = !state.synQuizMode;
+      state.revealedSyns.clear();
+      document.getElementById('synQuizBtn').classList.toggle('active', state.synQuizMode);
+      renderSidebar();
+      showToast(state.synQuizMode ? 'โหมดซ่อนคำพ้อง: คลิกลูกแก้วคำพ้องเพื่อเฉลย' : 'ปิดโหมดซ่อนคำพ้องแล้ว');
+    };
+
+    // ปุ่มเปิด/ปิดโหมดฝึกจำ Modal
+    document.getElementById('practiceOpenBtn').onclick = () => {
+      document.getElementById('practiceModal').classList.add('open');
+      generateQuizQuestion();
+    };
+    document.getElementById('closePracticeBtn').onclick = () => {
+      document.getElementById('practiceModal').classList.remove('open');
+    };
+    document.getElementById('quizNextBtn').onclick = generateQuizQuestion;
+    document.getElementById('quizScopeSelect').onchange = generateQuizQuestion;
+    document.querySelectorAll('[data-qmode]').forEach(btn => {
+      btn.onclick = () => {
+        state.quiz.mode = btn.dataset.qmode;
+        document.querySelectorAll('[data-qmode]').forEach(b => b.classList.toggle('active', b === btn));
+        generateQuizQuestion();
+      };
+    });
+
+    document.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.accent = btn.dataset.accent;
+        document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderSidebar();
+      };
+    });
+
+    document.querySelectorAll('.leg-dot').forEach(dot => {
+      dot.onclick = () => {
+        const lvl = dot.dataset.level;
+        if (state.activeLevels.has(lvl) && state.activeLevels.size > 1) state.activeLevels.delete(lvl);
+        else state.activeLevels.add(lvl);
+        dot.classList.toggle('dim', !state.activeLevels.has(lvl));
+        if (state.mode === 'orbit' && state.currentRoot) { layoutOrbit(state.currentRoot); renderSidebar(); }
+      };
+    });
+
+    const fileInput = document.getElementById('fileInput');
+    document.getElementById('importBtn').onclick = () => fileInput.click();
+    fileInput.onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try { loadDataset(JSON.parse(ev.target.result), `นำเข้า ${file.name} สำเร็จ!`); }
+        catch (err) { showToast('ไฟล์ JSON ไม่ถูกต้อง'); }
+      };
+      reader.readAsText(file, 'utf-8');
+      fileInput.value = '';
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 3800);
+    }
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      state.width = window.innerWidth;
+      state.height = window.innerHeight;
+      canvas.width = state.width * dpr;
+      canvas.height = state.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // เริ่มต้นระบบ
+    applyTheme(state.theme);
+    initStars();
+    resizeCanvas();
+    initData();
+    requestAnimationFrame(renderFrame);
+  </script>
+</body>
+</html>

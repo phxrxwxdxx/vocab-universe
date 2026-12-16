@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+cache_*.json
+*.tmp
+oxford_3000_auto.csv
+vocab_analyzed.csv
+.DS_Store
+Thumbs.db
+.vscode/
